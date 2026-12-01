@@ -1,6 +1,7 @@
 ﻿using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using SamplePuzzle.Physics;
 
 
 namespace SamplePuzzle.Tests
@@ -25,7 +26,7 @@ namespace SamplePuzzle.Tests
             var displacement = new FixVector2(displacementX, displacementY);
             var expected = new FixVector2(expectedX, expectedY);
 
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var handle = world.CreateDynamicBody(
                 new(startX, startY),
                 FixVector2.Zero,
@@ -43,7 +44,7 @@ namespace SamplePuzzle.Tests
         [Test(Description = "사실 이 테스트는 배치에 대해 이동과 차이를 제대로 보여주지 못한다.")]
         public void Place_ToEmptySpace_IgnoresWall()
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var player = TestUtils.CreateDynamicBody(world);
             TestUtils.CreateStaticBody(world, position: new FixVector2(1, 0));
 
@@ -57,7 +58,7 @@ namespace SamplePuzzle.Tests
         [Test]
         public void Place_ToOccupiedPlace_Throws()
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var player = TestUtils.CreateDynamicBody(world);
             TestUtils.CreateStaticBody(world, position: new FixVector2(1, 0));
 
@@ -70,10 +71,10 @@ namespace SamplePuzzle.Tests
 
         public void Place_NotExsistObject_Throws()
         {
-            var worldA = new CollisionWorld();
+            var worldA = new PhysicsWorld();
             IDynamicBodyHandle fake = worldA.CreateDynamicBody(FixVector2.Zero, FixVector2.Zero, FixVector2.Zero);
 
-            var worldB = new CollisionWorld();
+            var worldB = new PhysicsWorld();
 
             Assert.That(() => worldB.Place(fake, FixVector2.Zero), Throws.ArgumentException);
         }
@@ -84,7 +85,7 @@ namespace SamplePuzzle.Tests
         [TestCase(0, -1)] // 이동량이 2 이상이라면 현재 구현 상 벽과 겹치지를 않아서 터널링이 발생, 막히지가 않음.
         public void WhenPlayerTouchingWallMovesIntoIt_PlayerShouldStayInPlace(int dx, int dy)
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var body = TestUtils.CreateDynamicBody(world);
 
             // 이동 방향 쪽에 벽 배치
@@ -103,7 +104,7 @@ namespace SamplePuzzle.Tests
         [TestCase(0, -2)]
         public void WhenPlayerMovesIntoWallFast_PlayerShouldMoveThroughWall(int dx, int dy)
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var body = TestUtils.CreateDynamicBody(world);
             var expected = new FixVector2(dx, dy);
             // 이동 방향 쪽에 벽 배치
@@ -122,7 +123,7 @@ namespace SamplePuzzle.Tests
         [TestCase(0, -5, 0, -5)]
         public void WhenPlayerTouchingWallMovesAlongIt_PlayerShouldNotBeBlocked(int dx, int dy, int expectedX, int expectedY)
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var body = TestUtils.CreateDynamicBody(world);
 
             var dir = new FixVector2(Math.Sign(dx), Math.Sign(dy));
@@ -153,7 +154,7 @@ namespace SamplePuzzle.Tests
         [TestCase(0, -2, 0, -1, TestName = "Down_StopsAtTopEdge")]
         public void WhenPlayerMovesIntoClosedWall_PlayerShouldNotPassThrough(int dx, int dy, int expectedX, int expectedY)
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var body = TestUtils.CreateDynamicBody(world);
 
             // 이동 방향 쪽에 벽 배치
@@ -171,7 +172,7 @@ namespace SamplePuzzle.Tests
 
         public void WhenPlayerOverlapsButton_ReturnsButtonBody()
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var player = TestUtils.CreateDynamicBody(world);
             var button = TestUtils.CreateTriggerBody(world);
 
@@ -185,7 +186,7 @@ namespace SamplePuzzle.Tests
         [Test]
         public void WhenPlayerOutOfButton_DoesNotReturnButtonBody()
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var player = TestUtils.CreateDynamicBody(world);
             var button = TestUtils.CreateTriggerBody(world);
             var result = new List<IBodyHandle>();
@@ -203,7 +204,7 @@ namespace SamplePuzzle.Tests
         [Test]
         public void WhenWallOverlapsButton_NotReturnsButtonBody()
         {
-            var world = new CollisionWorld();
+            var world = new PhysicsWorld();
             var wall = TestUtils.CreateStaticBody(world);
             var button = TestUtils.CreateTriggerBody(world);
             var result = new List<IBodyHandle>();

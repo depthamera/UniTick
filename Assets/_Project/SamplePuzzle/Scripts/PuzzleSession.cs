@@ -1,9 +1,7 @@
-﻿using NUnit.Framework;
+﻿using SamplePuzzle.Physics;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
-// TODO: def 기반으로 세션 생성과 초기화. 
 
 namespace SamplePuzzle
 {
@@ -13,7 +11,7 @@ namespace SamplePuzzle
 
         public FixVector2 PlayerPosition => _playerBodyHandle.Position;
 
-        private CollisionWorld _world;
+        private PhysicsWorld _world;
         private PlayerActor _player;
         private IDynamicBodyHandle _playerBodyHandle;
         private readonly List<IBodyHandle> _bodies = new();
@@ -33,7 +31,9 @@ namespace SamplePuzzle
         public int MaxGhosts { get; }
         public int OldestGhostLoopIndex { get; private set; } = 0;
         public readonly List<GhostState> _ghosts = new();
-        public PlayerState Player { get; private set; }
+        public PlayerState Player2 { get; private set; }
+
+        public Player Player { get; private set; }
 
         public PuzzleSession(LevelDefinition definition)
         {
@@ -43,7 +43,8 @@ namespace SamplePuzzle
 
         private void BuildLevel()
         {
-            _world = new CollisionWorld();
+            _world = new PhysicsWorld();
+            _idAllocator = new SimIdAllocator();
 
             SpawnPlayer(_definition.StartPosition, FixVector2.One);
 

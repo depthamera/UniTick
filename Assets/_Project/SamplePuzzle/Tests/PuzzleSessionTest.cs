@@ -34,11 +34,14 @@ namespace SamplePuzzle.Tests
                 startPosition + FixVector2.Right * moveSpeed + FixVector2.Right * moveSpeed + FixVector2.Up * moveSpeed + FixVector2.Left * moveSpeed + FixVector2.Down * moveSpeed
             };
 
-            var session = TestUtils.CreateSession(startPosition: startPosition, moveSpeed: moveSpeed);
+            var session = new LevelBuilder()
+                .Add(new PlayerSpec(startPosition, moveSpeed))
+                .Build();
+
             foreach (var command in pendingCommands)
             {
                 session.Step(command);
-                trajectory.Add(session.PlayerPosition);
+                trajectory.Add(session.Player);
             }
 
             Assert.That(session.CurrentTick, Is.EqualTo(expectedTicks));
@@ -64,7 +67,11 @@ namespace SamplePuzzle.Tests
         [Test]
         public void Step_PlayerBlockedByWall()
         {
-            var session = TestUtils.CreateSession(moveSpeed: Fix64.FromDouble(0.125));
+            var builder = new SessionBuilder();
+            builder.CreatePlayer(position: FixVector2.Zero, moveSpeed: Fix64.FromDouble(0.125));
+
+            var session = builder.Build();
+
             var trajectory = new List<FixVector2>();
 
             session.SpawnWall(
@@ -89,7 +96,9 @@ namespace SamplePuzzle.Tests
         public void TriggerLoop_ResetsPlayerPosition(int startX, int startY)
         {
             var startPosition = new FixVector2(startX, startY);
-            var session = TestUtils.CreateSession(startPosition: startPosition, moveSpeed: Fix64.One);
+            var builder = new SessionBuilder();
+            builder.CreatePlayer(position: startPosition, moveSpeed: Fix64.One);
+            var session = builder.Build();
 
             session.Step(GameCommand.Right);
             session.Step(GameCommand.Up);
@@ -103,7 +112,9 @@ namespace SamplePuzzle.Tests
         [Test]
         public void PlayerMovesIntoButton_DoorOpens()
         {
-            var session = TestUtils.CreateSession(moveSpeed: Fix64.FromDouble(0.5), spawnPlayer: false);
+            var builder = new SessionBuilder();
+            builder.CreatePlayer(position: FixVector2.Zero, moveSpeed: Fix64.FromDouble(0.5));
+            var session = builder.Build();
 
             var button = session.SpawnButton(position: new FixVector2(1, 1), size: FixVector2.One);
             var door = session.SpawnDoor(position: new FixVector2(10, 10), size: FixVector2.One, openedBy: button);
@@ -121,7 +132,10 @@ namespace SamplePuzzle.Tests
         [Test]
         public void PlayerMovesOutOfButton_DoorCloses()
         {
-            var session = TestUtils.CreateSession(moveSpeed: Fix64.FromInt(2), spawnPlayer: false);
+            var builder = new SessionBuilder();
+            builder.CreatePlayer(position: FixVector2.Zero, moveSpeed: Fix64.FromInt(2));
+            var session = builder.Build();
+
             var button = session.SpawnButton(position: FixVector2.Zero, size: FixVector2.One);
             var door = session.SpawnDoor(position: new FixVector2(10, 10), size: FixVector2.One, openedBy: button);
             var player = session.SpawnPlayer(position: FixVector2.Zero, size: FixVector2.One);

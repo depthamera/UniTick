@@ -1,3 +1,5 @@
+using SamplePuzzle.Physics;
+using SamplePuzzle;
 using System;
 using System.Drawing;
 using System.Security.Policy;
@@ -29,7 +31,7 @@ namespace SamplePuzzle.Tests
         /// 기본적으로 영벡터 위치에 크기가 1인 동적 오브젝트를 생성
         /// </summary>
         internal static IDynamicBodyHandle CreateDynamicBody(
-            CollisionWorld world,
+            PhysicsWorld world,
             FixVector2? position = null,
             FixVector2? size = null,
             FixVector2? offset = null)
@@ -46,7 +48,7 @@ namespace SamplePuzzle.Tests
         /// </summary>
 
         internal static IBodyHandle CreateStaticBody(
-            CollisionWorld world,
+            PhysicsWorld world,
             FixVector2? position = null,
             FixVector2? size = null,
             FixVector2? offset = null)
@@ -57,31 +59,33 @@ namespace SamplePuzzle.Tests
                 offset ?? FixVector2.Zero);
         }
 
-        internal static PuzzleSession CreateSession(
-            FixVector2? startPosition = null,
-            Fix64? moveSpeed = null,
-            bool spawnPlayer = true,
-            int maxGhosts = 5)
-        {
-            var definition = new LevelDefinition(
-                startPosition ?? FixVector2.Zero,
-                moveSpeed ?? Fix64.One,
-                maxGhosts,
-                null,
-                null,
-                null);
+        //internal static PuzzleSession CreateSession(
+        //    FixVector2? startPosition = null,
+        //    Fix64? moveSpeed = null,
+        //    bool spawnPlayer = true,
+        //    int maxGhosts = 5)
+        //{
+        //    var definition = new LevelDefinition(
+        //        startPosition ?? FixVector2.Zero,
+        //        moveSpeed ?? Fix64.One,
+        //        maxGhosts,
+        //        null,
+        //        null,
+        //        null);
 
-            var session = new PuzzleSession(definition);
+        //    var session = new PuzzleSession(definition);
 
-            if (spawnPlayer) session.SpawnPlayer(
-                position: startPosition ?? FixVector2.Zero,
-                FixVector2.One);
+        //    if (spawnPlayer) session.SpawnPlayer(
+        //        position: startPosition ?? FixVector2.Zero,
+        //        FixVector2.One);
 
-            return session;
-        }
+        //    return session;
+        //}
+
+        internal static PuzzleSession CreateSession() => new(new LevelBuilder().Build());
 
         internal static IBodyHandle CreateTriggerBody(
-            CollisionWorld world,
+            PhysicsWorld world,
             FixVector2? position = null,
             FixVector2? size = null,
             FixVector2? offset = null)

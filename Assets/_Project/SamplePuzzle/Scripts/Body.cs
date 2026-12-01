@@ -1,22 +1,18 @@
-﻿using UnityEngine;
-
-namespace SamplePuzzle
+﻿namespace SamplePuzzle
 {
-    public class Body
+    public struct Body
     {
-        public Vector2 Position { get; set; }
+        public SimId Id { get; }
+        public FixVector2 Position { get; internal set; }
+        internal AABB Bounds { get; set; }
+        internal bool Alive { get; set; }
 
-        public AABB_Old LocalBounds { get; }
-        public AABB_Old WorldBounds => LocalBounds.Translate(Position);
-
-        public Body(Vector2 position, Vector2 size, Vector2 offset)
+        public Body(SimId id, FixVector2 position, AABB bounds, bool alive = true)
         {
+            Id = id;
             Position = position;
-
-            var half = size * 0.5f;
-            LocalBounds = new AABB_Old(
-                min: offset - half, 
-                max: half + offset);
+            Bounds = bounds;
+            Alive = alive;
         }
     }
 }

@@ -4,6 +4,10 @@ namespace SamplePuzzle
 {
     public sealed class LevelDefinition
     {
+        public LevelDefinition(LevelDraft draft)
+        {
+        }
+
         public LevelDefinition(
             FixVector2 startPosition, 
             Fix64 moveSpeed, int maxGhosts, 
